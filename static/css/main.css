@@ -71,7 +71,8 @@ h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; l
  * keyframes are written as five 20% slots. .s2–.s5 set --d (the start offset)
  * and everything inside inherits it. */
 .hero { --step: 3s; --cycle: 15s; position: relative; padding: 36px 0 72px; }
-.hero:has(.window:hover) * { animation-play-state: paused; }
+/* Pause on hover only for a real mouse: on touch screens a tap leaves :hover stuck and would freeze the cycle. */
+@media (hover: hover) and (pointer: fine) { .hero:has(.window:hover) * { animation-play-state: paused; } }
 .s2 { --d: var(--step); } .s3 { --d: calc(var(--step) * 2); } .s4 { --d: calc(var(--step) * 3); } .s5 { --d: calc(var(--step) * 4); }
 
 .label, .eyebrow { display: flex; align-items: center; gap: 16px; font-size: 12px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; }
@@ -274,7 +275,7 @@ h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; l
 @keyframes pop { 0%, 9% { opacity: 0; transform: translateY(10px) scale(.95); } 12%, 100% { opacity: 1; transform: none; } }
 @keyframes seg { 0% { transform: scaleX(0); } 20% { transform: scaleX(1); } 20.5%, 100% { transform: scaleX(0); } }
 @keyframes grow { 0%, 2% { transform: scaleY(0); } 8%, 100% { transform: scaleY(1); } }
-@keyframes slide { 0%, 4% { transform: translateX(0); } 8% { transform: translateX(calc(100% + 12px)); } 12%, 100% { transform: translateX(calc(200% + 24px)); } }
+@keyframes slide { 0%, 4% { transform: translateX(0); } 8% { transform: translateX(calc(100% + var(--pg, 12px))); } 12%, 100% { transform: translateX(calc(200% + var(--pg, 12px) * 2)); } }
 @keyframes bump { 0%, 8% { transform: scale(1); } 10% { transform: scale(1.6); } 12%, 100% { transform: scale(1); } }
 @keyframes point { 0%, 3% { transform: translate(150px, 60px); } 9%, 100% { transform: translate(0, 0); } }
 @keyframes float { 50% { transform: translateY(-10px); } }
@@ -333,6 +334,10 @@ h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; l
 }
 @media (max-width: 560px) {
   .erp-side { display: none; }
+  .deal { height: auto; min-height: 56px; padding: 7px 8px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+  .pipeline { gap: 8px; --pg: 8px; }
+  .deal { width: calc((100% - 16px) / 3); }
+  .pipeline .col > div:first-child { white-space: nowrap; font-size: 11px; }
   .hero-right { grid-template-columns: minmax(0, 1fr); }
   .feature:nth-last-child(2) { border-bottom: 1px solid var(--t2); }
   .form { grid-template-columns: minmax(0, 1fr); padding: 20px; }
