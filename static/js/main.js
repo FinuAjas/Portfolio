@@ -1,6 +1,8 @@
 /*
  * Site behaviour. Every interactive part is a small explicit state machine:
  *   service filter  grid[data-filter]       all | business | commerce | apps | ai
+ *   service card    grid[data-open]         0..15  (index of the one expanded card, never none; mirrored on
+ *                                           each .service[data-open] and its toggle's aria-expanded)
  *   mobile menu     .nav-toggle[aria-expanded]  false | true   (mirrored on #nav-links[data-state])
  *   contact form    form[data-state]        idle | invalid | sending | sent | failed
  *   hero cycle      CSS only — see "Hero cycle" in main.css (--cycle / --step / --d)
@@ -8,6 +10,9 @@
  */
 (function () {
   'use strict';
+
+  var WHATSAPP = 'https://wa.me/918593990207';
+  var WA_ICON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.94L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.69 1.45c6.55 0 11.89-5.34 11.89-11.9A11.82 11.82 0 0 0 12.05 0zm0 21.78a9.87 9.87 0 0 1-5.03-1.37l-.36-.22-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.83 9.83 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47a8.9 8.9 0 0 1-1.65-2.06c-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.42-.08-.12-.27-.2-.57-.34z"/></svg>';
 
   /* ---------- Services ---------- */
   var ICONS = {
@@ -31,23 +36,40 @@
 
   var CATS = { business: 'Business software', commerce: 'Commerce', apps: 'Apps & web', ai: 'AI & automation' };
 
+  /* [name, summary, category, icon, in demand?, what's included, contact-form subject] */
   var SERVICES = [
-    ['ERP Software', 'Inventory, purchasing, billing, HR and accounting in one system built around how your business works.', 'business', 'grid', true],
-    ['CRM Software', 'Leads, pipelines, follow-ups and customer history, with reports your sales team will actually use.', 'business', 'users', true],
-    ['E-commerce Stores', 'Catalog, cart, checkout, payment gateways and order management, built to scale.', 'commerce', 'cart', true],
-    ['Multi-vendor Marketplaces', 'Vendor onboarding, commissions, payouts and separate seller dashboards.', 'commerce', 'store', false],
-    ['Mobile Applications', 'Android and iOS apps connected to your web platform through a secure API.', 'apps', 'phone', true],
-    ['SaaS Platforms', 'Subscription products with multi-tenant accounts, billing and admin panels.', 'apps', 'cloud', true],
-    ['Portfolio & Business Websites', 'Fast, SEO-friendly sites for personal brands, startups and local businesses.', 'apps', 'globe', false],
-    ['POS & Inventory Systems', 'Point of sale, barcode billing and stock tracking across branches.', 'business', 'barcode', false],
-    ['HRMS & Payroll', 'Attendance, leave, payroll and employee self-service portals.', 'business', 'id', false],
-    ['Booking & Appointment Systems', 'Clinics, salons, hotels and rentals: slots, reminders and online payments.', 'commerce', 'calendar', false],
-    ['AI Chatbots & Integrations', 'LLM-powered assistants, document Q&A and smart search inside your product.', 'ai', 'spark', true],
-    ['Workflow Automation', 'Connect tools, automate reports, emails and approvals to save hours each week.', 'ai', 'flow', false],
-    ['REST APIs & Integrations', 'Secure APIs and third-party links: payments, shipping, WhatsApp, SMS.', 'apps', 'plug', false],
-    ['Dashboards & Analytics', 'Live KPIs and reports pulled from your data, built for decision makers.', 'business', 'chart', false],
-    ['Cloud Deployment & DevOps', 'AWS / VPS setup, Docker, CI/CD, SSL, backups and monitoring.', 'apps', 'server', false],
-    ['Maintenance & Support', 'Bug fixes, upgrades, performance tuning and security patches on a monthly plan.', 'apps', 'wrench', false]
+    ['ERP Software', 'Inventory, purchasing, billing, HR and accounting in one system built around how your business works.', 'business', 'grid', true,
+      ['Inventory & purchasing', 'Billing & invoicing', 'HR, payroll & accounts', 'Role-based dashboards'], 'ERP software'],
+    ['CRM Software', 'Leads, pipelines, follow-ups and customer history, with reports your sales team will actually use.', 'business', 'users', true,
+      ['Lead capture & pipelines', 'Follow-up reminders', 'Customer history & notes', 'Sales reports'], 'CRM software'],
+    ['E-commerce Stores', 'Catalog, cart, checkout, payment gateways and order management, built to scale.', 'commerce', 'cart', true,
+      ['Catalog, cart & checkout', 'Razorpay / Stripe payments', 'Orders, stock & coupons', 'Admin panel'], 'E-commerce store'],
+    ['Multi-vendor Marketplaces', 'Vendor onboarding, commissions, payouts and separate seller dashboards.', 'commerce', 'store', false,
+      ['Vendor onboarding', 'Commissions & payouts', 'Seller dashboards', 'Product approval flow'], 'E-commerce store'],
+    ['Mobile Applications', 'Android and iOS apps connected to your web platform through a secure API.', 'apps', 'phone', true,
+      ['Android & iOS apps', 'Push notifications', 'Secure API to your platform', 'App store release support'], 'Mobile app'],
+    ['SaaS Platforms', 'Subscription products with multi-tenant accounts, billing and admin panels.', 'apps', 'cloud', true,
+      ['Multi-tenant accounts', 'Subscription billing', 'Admin & usage panels', 'Onboarding flows'], 'Something else'],
+    ['Portfolio & Business Websites', 'Fast, SEO-friendly sites for personal brands, startups and local businesses.', 'apps', 'globe', false,
+      ['Custom responsive design', 'SEO & fast loading', 'Contact forms & analytics', 'Easy content updates'], 'Website'],
+    ['POS & Inventory Systems', 'Point of sale, barcode billing and stock tracking across branches.', 'business', 'barcode', false,
+      ['Barcode billing', 'Stock across branches', 'Daily sales reports', 'Receipt printing'], 'ERP software'],
+    ['HRMS & Payroll', 'Attendance, leave, payroll and employee self-service portals.', 'business', 'id', false,
+      ['Attendance & leave', 'Payroll & payslips', 'Employee self-service', 'Approval workflows'], 'ERP software'],
+    ['Booking & Appointment Systems', 'Clinics, salons, hotels and rentals: slots, reminders and online payments.', 'commerce', 'calendar', false,
+      ['Slots & calendars', 'Online payments', 'SMS / email reminders', 'Staff & resource schedules'], 'Something else'],
+    ['AI Chatbots & Integrations', 'LLM-powered assistants, document Q&A and smart search inside your product.', 'ai', 'spark', true,
+      ['LLM-powered assistants', 'Document Q&A', 'Smart search', 'Built into your product'], 'AI / automation'],
+    ['Workflow Automation', 'Connect tools, automate reports, emails and approvals to save hours each week.', 'ai', 'flow', false,
+      ['Automated reports & emails', 'Approval chains', 'Tool-to-tool sync', 'Scheduled jobs'], 'AI / automation'],
+    ['REST APIs & Integrations', 'Secure APIs and third-party links: payments, shipping, WhatsApp, SMS.', 'apps', 'plug', false,
+      ['Secure, documented APIs', 'Payment & shipping links', 'WhatsApp & SMS', 'Webhooks'], 'Something else'],
+    ['Dashboards & Analytics', 'Live KPIs and reports pulled from your data, built for decision makers.', 'business', 'chart', false,
+      ['Live KPIs', 'Charts & drill-downs', 'Scheduled reports', 'Excel / PDF export'], 'Something else'],
+    ['Cloud Deployment & DevOps', 'AWS / VPS setup, Docker, CI/CD, SSL, backups and monitoring.', 'apps', 'server', false,
+      ['AWS / VPS setup', 'Docker & CI/CD', 'SSL, backups & monitoring', 'Staging & production'], 'Something else'],
+    ['Maintenance & Support', 'Bug fixes, upgrades, performance tuning and security patches on a monthly plan.', 'apps', 'wrench', false,
+      ['Bug fixes', 'Upgrades & security patches', 'Performance tuning', 'Monthly plan'], 'Something else']
   ];
 
   function esc(s) {
@@ -56,13 +78,58 @@
 
   var grid = document.getElementById('services-grid');
   if (grid) {
-    grid.innerHTML = SERVICES.map(function (s) {
-      return '<article class="service" data-cat="' + s[2] + '">' +
+    var CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    grid.innerHTML = SERVICES.map(function (s, i) {
+      return '<article class="service" data-cat="' + s[2] + '" data-index="' + i + '" data-open="false">' +
         '<div class="service-top"><span class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[s[3]] + '</svg></span>' +
-        (s[4] ? '<span class="hot">In demand</span>' : '') + '</div>' +
+        '<span class="service-tags">' + (s[4] ? '<span class="hot">In demand</span>' : '') +
+        '<button type="button" class="service-toggle" aria-expanded="false" aria-controls="svc-' + i + '" aria-label="Show details for ' + esc(s[0]) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>' +
         '<h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p>' +
+        '<div class="service-more" id="svc-' + i + '"><div>' +
+        '<ul>' + s[5].map(function (f) { return '<li>' + CHECK + esc(f) + '</li>'; }).join('') + '</ul>' +
+        '<div class="service-actions">' +
+        '<a class="btn btn-solid btn-sm" href="#contact" data-subject="' + esc(s[6]) + '">Get a quote for this</a>' +
+        '<a class="btn btn-sm" href="' + WHATSAPP + '?text=' + encodeURIComponent('I would like to know more about ' + s[0]) + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + 'WhatsApp</a>' +
+        '</div>' +
+        '</div></div>' +
         '<div class="cat">' + esc(CATS[s[2]]) + '</div></article>';
     }).join('');
+  }
+
+  /* ---------- Service cards: exactly one expanded at a time ----------
+   * `grid.dataset.open` holds the index of the expanded card. setOpen() is the
+   * only writer: it mirrors the state onto every card (data-open) and toggle
+   * (aria-expanded). Opening a card closes the other; the open card cannot be
+   * closed on its own, and setFilter() opens the first visible card whenever
+   * the open one is filtered out, so one visible card is always expanded. */
+  function setOpen(index) {
+    if (!grid) return;
+    var open = index === null || index === undefined ? '' : String(index);
+    grid.dataset.open = open;
+    grid.querySelectorAll('.service').forEach(function (card) {
+      var isOpen = card.getAttribute('data-index') === open;
+      var toggle = card.querySelector('.service-toggle');
+      var name = card.querySelector('h3').textContent;
+      card.setAttribute('data-open', String(isOpen));
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.setAttribute('aria-label', (isOpen ? 'Hide details for ' : 'Show details for ') + name);
+    });
+  }
+
+  if (grid) {
+    grid.addEventListener('click', function (e) {
+      var quote = e.target.closest('a[data-subject]');
+      if (quote) {
+        /* pre-select the matching subject in the contact form, then let the link scroll there */
+        var subject = document.getElementById('subject');
+        if (subject) subject.value = quote.getAttribute('data-subject');
+        return;
+      }
+      var card = e.target.closest('.service');
+      if (!card || e.target.closest('.service-more')) return;
+      var i = card.getAttribute('data-index');
+      if (grid.dataset.open !== i) setOpen(i);
+    });
   }
 
   /* ---------- Service filter: all | business | commerce | apps | ai ----------
@@ -81,6 +148,9 @@
       card.hidden = f !== 'all' && card.getAttribute('data-cat') !== f;
       if (!card.hidden) shown++;
     });
+    var openCard = grid.querySelector('.service[data-open="true"]:not([hidden])');
+    var first = grid.querySelector('.service:not([hidden])');
+    if (!openCard && first) setOpen(first.getAttribute('data-index'));
     filters.forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === f));
     });
@@ -195,6 +265,28 @@
       }, function () {
         setFormState('failed');
       });
+    });
+  }
+
+  /* Hero scene jump — the cycle itself is CSS; a click on a progress tab moves
+   * every cycle animation to the start of that service's slot. hero.dataset.scene
+   * records the last requested slot and is what reduced-motion styles read. */
+  var hero = document.querySelector('[data-hero-cycle]');
+  if (hero) {
+    var CYCLE_ANIMS = ['words', 'seg', 'scene', 'pop', 'grow', 'slide', 'bump', 'point', 'fill'];
+    var SLOTS = 5;
+    var showScene = function (i) {
+      hero.dataset.scene = String(i);
+      if (!hero.getAnimations) return;
+      var step = parseFloat(getComputedStyle(hero).getPropertyValue('--step')) * 1000 || 3000;
+      var t = (SLOTS + i) * step;   // one full cycle in, so delayed scenes are already active
+      hero.getAnimations({ subtree: true }).forEach(function (a) {
+        if (CYCLE_ANIMS.indexOf(a.animationName) > -1) a.currentTime = t;
+      });
+    };
+    hero.addEventListener('click', function (e) {
+      var tab = e.target.closest('.progress [data-scene]');
+      if (tab) showScene(Number(tab.getAttribute('data-scene')));
     });
   }
 })();
