@@ -89,10 +89,10 @@
         '<ul>' + s[5].map(function (f) { return '<li>' + CHECK + esc(f) + '</li>'; }).join('') + '</ul>' +
         '<div class="service-actions">' +
         '<a class="btn btn-solid btn-sm" href="#contact" data-subject="' + esc(s[6]) + '">Get a quote for this</a>' +
-        '<a class="btn btn-sm" href="' + WHATSAPP + '?text=' + encodeURIComponent('I would like to know more about ' + s[0]) + '" target="_blank" rel="noopener noreferrer">' + WA_ICON + 'WhatsApp</a>' +
         '</div>' +
         '</div></div>' +
-        '<div class="cat">' + esc(CATS[s[2]]) + '</div></article>';
+        '<div class="cat"><span>' + esc(CATS[s[2]]) + '</span>' +
+        '<a class="service-wa" href="' + WHATSAPP + '?text=' + encodeURIComponent('I would like to know more about ' + s[0]) + '" target="_blank" rel="noopener noreferrer" aria-label="Ask about ' + esc(s[0]) + ' on WhatsApp" title="Ask on WhatsApp">' + WA_ICON + '<span>WhatsApp</span></a></div></article>';
     }).join('');
   }
 
@@ -126,7 +126,7 @@
         return;
       }
       var card = e.target.closest('.service');
-      if (!card || e.target.closest('.service-more')) return;
+      if (!card || e.target.closest('.service-more, .service-wa')) return;
       var i = card.getAttribute('data-index');
       if (grid.dataset.open !== i) setOpen(i);
     });
