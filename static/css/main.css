@@ -1,10 +1,12 @@
-/* Finu Ajas portfolio — "Burgundy Bento". Two colours only: Deep Crimson Burgundy + Warm Ivory Cream.
- * Every shade on the page is one of these two, or a transparent tint of one.
- * --fg / --bg are the local ink and ground. The page is cream ink on burgundy; "cream" blocks
+/* Finu Ajas portfolio — bento layout. Three colours: Ink Navy, Pearl White and Electric Coral.
+ * Navy and pearl are the ink/ground pair (--b / --c) and every neutral shade is a transparent
+ * tint of one of them; coral (--a) is the accent, set in the "Accent" block at the end.
+ * --fg / --bg are the local ink and ground. The page is pearl ink on navy; "pearl" blocks
  * swap the pair, and every component reads only --fg, --bg and the --t* tints. */
 :root {
-  --b: #790B13;
-  --c: #FFF0DC;
+  --b: #141B2D;
+  --c: #F4F1EA;
+  --a: #FF5A4E;
   --fg: var(--c);
   --bg: var(--b);
   --font: 'Inter', system-ui, sans-serif;
@@ -12,34 +14,34 @@
   --wrap: 1240px;
   --r: 36px;
 }
-/* cream ground, burgundy ink */
+/* pearl ground, navy ink */
 .nav, .tile-head, .tile.solid, .cta, .about-intro, .window, .timeline .now, .service[data-open="true"], .project, .filter[aria-pressed="true"], .hot, .btn-solid {
   --fg: var(--b);
   --bg: var(--c);
 }
-/* burgundy ground, cream ink (inside a cream block) */
+/* navy ground, pearl ink (inside a pearl block) */
 .shot, .form, .window .on, .window .hi, .window .toast, .deal, .notif, .cart-count, .site-btn span, .product-btn.on, .tile-head .btn-solid, .service .btn-solid, .service[data-open="true"] .hot {
   --fg: var(--c);
   --bg: var(--b);
 }
 /* Tints of the local ink colour. Written as plain rgba so older phone browsers render them. */
 :root, .shot, .form {
-  --t1: rgba(255, 240, 220, .08);
-  --t2: rgba(255, 240, 220, .18);
-  --t3: rgba(255, 240, 220, .35);
-  --t7: rgba(255, 240, 220, .8);
+  --t1: rgba(244, 241, 234, .08);
+  --t2: rgba(244, 241, 234, .18);
+  --t3: rgba(244, 241, 234, .35);
+  --t7: rgba(244, 241, 234, .8);
 }
 .nav, .tile-head, .tile.solid, .cta, .about-intro, .window, .timeline .now, .service[data-open="true"], .project {
-  --t1: rgba(121, 11, 19, .08);
-  --t2: rgba(121, 11, 19, .18);
-  --t3: rgba(121, 11, 19, .35);
-  --t7: rgba(121, 11, 19, .8);
+  --t1: rgba(20, 27, 45, .08);
+  --t2: rgba(20, 27, 45, .18);
+  --t3: rgba(20, 27, 45, .35);
+  --t7: rgba(20, 27, 45, .8);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-/* Page pattern: a fine cream dot grid on the burgundy ground. Outlined tiles are filled burgundy so text never sits on the dots. */
-body { margin: 0; background: var(--bg) radial-gradient(rgba(255, 240, 220, .13) 1.2px, transparent 1.6px) 0 0 / 26px 26px; color: var(--fg); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+/* Page pattern: a fine pearl dot grid on the navy ground. Outlined tiles are filled navy so text never sits on the dots. */
+body { margin: 0; background: var(--bg) radial-gradient(rgba(244, 241, 234, .13) 1.2px, transparent 1.6px) 0 0 / 26px 26px; color: var(--fg); font-family: var(--font); line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 main { overflow-x: hidden; overflow-x: clip; }
 ::selection { background: var(--c); color: var(--b); }
 img { max-width: 100%; display: block; }
@@ -55,16 +57,16 @@ h3 { letter-spacing: .02em; }
 .btn:hover { background: var(--c); color: var(--b); }
 .btn svg, .arrow svg { transition: transform .2s; }
 .btn:hover svg { transform: translateX(5px); }
-.btn-solid { background: var(--bg); color: var(--fg); border-color: var(--bg); }
-.btn-solid:hover { background: transparent; color: var(--bg); }
+.btn-solid { background: var(--a); color: var(--b); border-color: var(--a); transition: background .2s, color .2s, transform .2s, filter .2s; }
+.btn-solid:hover { background: var(--a); color: var(--b); filter: brightness(1.08); transform: translateY(-2px); }
 .btn-sm { padding: 12px 20px; font-size: 14px; }
-/* outline buttons that sit on cream */
+/* outline buttons that sit on pearl */
 .tile-head .btn:not(.btn-solid), .service .btn:not(.btn-solid) { border-color: var(--b); color: var(--b); }
 .tile-head .btn:not(.btn-solid):hover, .service .btn:not(.btn-solid):hover { background: var(--b); color: var(--c); }
-.nav .btn { background: var(--b); border-color: var(--b); color: var(--c); }
-.nav .btn:hover { background: transparent; color: var(--b); }
+.nav .btn { background: var(--a); border-color: var(--a); color: var(--b); }
+.nav .btn:hover { background: var(--b); border-color: var(--b); color: var(--c); }
 
-/* Header — floating cream pill */
+/* Header — floating pearl pill */
 .site-header { position: sticky; top: 0; z-index: 50; padding-top: 14px; }
 .nav.wrap { position: relative; width: calc(100% - 48px); max-width: calc(var(--wrap) - 48px); display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--bg); color: var(--fg); border: 1.5px solid var(--b); border-radius: 999px; padding: 8px 8px 8px 26px; }
 .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; letter-spacing: .22em; text-transform: uppercase; }
@@ -114,14 +116,10 @@ h3 { letter-spacing: .02em; }
 .progress i::after { content: ''; display: block; height: 100%; background: var(--fg); transform: scaleX(0); transform-origin: left; animation: seg var(--cycle) linear var(--d, 0s) infinite; }
 
 .tile-stage { grid-column: span 4; grid-row: span 2; background: linear-gradient(var(--t1), var(--t1)) var(--b); padding: 20px; display: grid; place-items: center; min-height: 540px; }
-.tile-stat { grid-column: span 3; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 210px; font-size: 15px; }
+.tile-stats { grid-column: span 8; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tile-stat { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 210px; font-size: 15px; }
 .tile-k { font-size: 11px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--t7); }
 .tile-stat b { display: block; font-family: var(--display); font-weight: 400; font-size: 96px; line-height: 1; }
-.tile-go { grid-column: span 2; display: grid; place-items: center; min-height: 210px; transition: background .25s, color .25s; }
-.tile-go:hover { background: var(--c); color: var(--b); }
-.go-ring { position: absolute; font-family: var(--font); animation: spin 18s linear infinite; }
-.go-dot { width: 64px; height: 64px; border-radius: 50%; background: var(--c); color: var(--b); display: grid; place-items: center; transition: transform .3s, background .25s, color .25s; }
-.tile-go:hover .go-dot { background: var(--b); color: var(--c); transform: rotate(45deg); }
 
 /* Hero stage: rings + window with one scene per service */
 .stage { position: relative; width: 100%; height: 420px; font-size: 12px; }
@@ -130,7 +128,7 @@ h3 { letter-spacing: .02em; }
 .rings i:nth-child(1) { display: none; }
 .rings i:nth-child(2) { width: 560px; height: 560px; margin: -280px 0 0 -280px; border: 1px dashed var(--t3); animation: spin 90s linear infinite; }
 .rings i:nth-child(3) { width: 340px; height: 340px; margin: -170px 0 0 -170px; background: var(--t1); animation: breathe 6s ease-in-out infinite; }
-.window { position: absolute; inset: 0 10px 10px 0; background: var(--bg); color: var(--fg); border-radius: 22px; overflow: hidden; box-shadow: 10px 10px 0 rgba(255, 240, 220, .22); animation: float 7s ease-in-out infinite; }
+.window { position: absolute; inset: 0 10px 10px 0; background: var(--bg); color: var(--fg); border-radius: 22px; overflow: hidden; box-shadow: 10px 10px 0 rgba(244, 241, 234, .22); animation: float 7s ease-in-out infinite; }
 .window-bar { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-bottom: 1px solid var(--t2); }
 .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--fg); }
 .window-bar i:nth-child(2) { background: var(--t3); }
@@ -277,15 +275,15 @@ h3 { letter-spacing: .02em; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 36px; }
 .section-head p { max-width: 340px; margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: var(--t7); }
 
-/* Services — bento tiles; exactly one is expanded (wide, cream) at any time */
+/* Services — bento tiles; exactly one is expanded (wide, pearl) at any time */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-.filter { font: 600 13px var(--font); letter-spacing: .04em; background: transparent; color: var(--c); border: 1.5px solid rgba(255, 240, 220, .35); padding: 10px 18px; border-radius: 999px; cursor: pointer; min-height: 44px; transition: border-color .2s, background .2s, color .2s; }
+.filter { font: 600 13px var(--font); letter-spacing: .04em; background: transparent; color: var(--c); border: 1.5px solid rgba(244, 241, 234, .35); padding: 10px 18px; border-radius: 999px; cursor: pointer; min-height: 44px; transition: border-color .2s, background .2s, color .2s; }
 .filter:hover { border-color: var(--c); }
 .filter[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--b); }
 .services { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
 .service { position: relative; border: 1px solid var(--t3); border-radius: var(--r); background: var(--bg); cursor: pointer; padding: 28px; min-height: 290px; display: flex; flex-direction: column; gap: 12px; transition: background .25s, color .25s, transform .25s; }
 .service[data-open="true"] { background: var(--bg); color: var(--fg); border-color: var(--bg); }
-/* closed cards only lift and brighten their outline on hover, so the one cream card is always the open one */
+/* closed cards only lift and brighten their outline on hover, so the one pearl card is always the open one */
 .service[data-open="false"]:hover { transform: translateY(-6px); border-color: var(--c); }
 .service[hidden] { display: none; }
 .service-top { display: flex; justify-content: space-between; align-items: center; }
@@ -322,7 +320,7 @@ h3 { letter-spacing: .02em; }
   .service[data-open="true"] .service-more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Work — cream cards, each with a burgundy plate for the logo */
+/* Work — pearl cards, each with a navy plate for the logo */
 .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; counter-reset: prj; }
 .project { counter-increment: prj; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); border-radius: var(--r); padding: 14px; transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
 .project:hover { transform: translateY(-10px); }
@@ -340,7 +338,7 @@ h3 { letter-spacing: .02em; }
 .arrow { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; transition: transform .3s; }
 .project:hover .arrow { transform: rotate(-45deg); }
 
-/* Experience — cream intro tile beside an outlined timeline tile */
+/* Experience — pearl intro tile beside an outlined timeline tile */
 .about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .about-intro { grid-column: span 5; background: var(--bg); color: var(--fg); border-radius: var(--r); padding: 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
 .about h2 { font-size: clamp(40px, 5vw, 72px); line-height: 1.04; margin: 18px 0 0; }
@@ -358,7 +356,7 @@ h3 { letter-spacing: .02em; }
 .timeline .now { background: var(--bg); color: var(--fg); border: 0; border-radius: 22px; padding: 22px 24px; margin: 0 -14px; }
 .timeline .now .when { color: var(--fg); }
 
-/* Contact — cream panel with a burgundy form tile */
+/* Contact — pearl panel with a navy form tile */
 .cta { position: relative; overflow: hidden; background: var(--bg); color: var(--fg); border-radius: 44px; padding: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 44px; }
 .cta::before { content: ''; position: absolute; left: -260px; bottom: -340px; width: 560px; height: 560px; border-radius: 50%; border: 1px solid var(--t2); box-shadow: 0 0 0 70px var(--t1); pointer-events: none; }
 .cta-copy { position: relative; flex: 1 1 380px; min-width: 0; }
@@ -374,7 +372,7 @@ h3 { letter-spacing: .02em; }
 .form input:focus, .form select:focus, .form textarea:focus { outline: none; box-shadow: 0 0 0 3px var(--t3); }
 .form textarea { resize: vertical; min-height: 96px; }
 .form .btn { grid-column: 1 / -1; }
-.form .btn-solid:hover { border-color: var(--c); }
+.form .btn-solid:hover { border-color: var(--a); }
 .form .btn:disabled { opacity: .6; cursor: wait; }
 .form-msg { grid-column: 1 / -1; margin: 0; font-weight: 700; min-height: 1.5em; }
 .form [aria-invalid="true"] { border-color: var(--b); box-shadow: 0 0 0 3px var(--c); }
@@ -421,11 +419,10 @@ h3 { letter-spacing: .02em; }
 /* Responsive */
 @media (max-width: 1060px) {
   .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile-head, .tile-stage, .tile-go { grid-column: 1 / -1; }
+  .tile-head, .tile-stage { grid-column: 1 / -1; }
   .tile-stage { grid-row: auto; min-height: 0; padding: 28px 20px; }
   .stage { max-width: 520px; }
-  .tile-stat { grid-column: span 1; }
-  .tile-go { min-height: 180px; }
+  .tile-stats { grid-column: 1 / -1; }
   .hero h1 { font-size: clamp(34px, calc(17.4vw - 30px), 150px); }
   /* buttons move below the animation */
   .tile-head .actions { display: none; }
@@ -458,6 +455,8 @@ h3 { letter-spacing: .02em; }
   .rot-line span { height: 60px; white-space: normal; }
   .progress { margin-top: 24px; }
   .tile-stat { min-height: 170px; font-size: 14px; }
+  .tile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile-stat:last-child { grid-column: 1 / -1; min-height: 0; }
   .tile-stat b { font-size: 72px; }
   .projects { grid-template-columns: minmax(0, 1fr); }
   .service { min-height: 0; padding: 24px 22px 20px; }
@@ -474,3 +473,13 @@ h3 { letter-spacing: .02em; }
   .cta::before { display: none; }
   .form { grid-template-columns: minmax(0, 1fr); padding: 20px; border-radius: 24px; }
 }
+
+/* Accent — the only place Electric Coral is applied (besides the solid buttons above). Ink on coral is always navy. */
+.brand-mark i, .label::after, .eyebrow::after, .progress i::after, .order i::after, .pill i { background: var(--a); }
+.tile.solid { background: var(--a); border-color: var(--a); }
+.hot, .service[data-open="true"] .hot, .filter[aria-pressed="true"] { background: var(--a); border-color: var(--a); color: var(--b); }
+.window .hi, .cart-count, .product-btn.on, .site-btn span, .product-img em, .phone-tabs .on { background: var(--a); border-color: var(--a); color: var(--b); }
+.hl { background-image: linear-gradient(var(--a), var(--a)); }
+.cta h2 em { -webkit-text-stroke-color: var(--a); }
+.service-more li svg { background: var(--a); color: var(--b); }
+::selection { background: var(--a); color: var(--b); }
